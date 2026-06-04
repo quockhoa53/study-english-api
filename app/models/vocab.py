@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Text, Integer, JSON
+from sqlalchemy import Column, String, DateTime, Text, Integer, JSON, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from app.database import Base
 
@@ -8,7 +8,8 @@ class Vocabulary(Base):
     __tablename__ = "vocabularies"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    word = Column(String(100), nullable=False, unique=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    word = Column(String(100), nullable=False)
     part_of_speech = Column(String(50), nullable=True)
     meaning = Column(String(255), nullable=False)
     context_sentence = Column(Text, nullable=True)

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,14 +8,277 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <!-- FontAwesome for Premium Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom Style -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <!-- Auth Style -->
+    <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
+
 <body class="dark-theme">
-    <div class="app-container">
+    <!-- Auth Overlay (shown before login) -->
+    <div id="auth-overlay">
+
+        <!-- ══ SCREEN: LOGIN ══════════════════════════════════════════ -->
+        <div id="auth-screen-login" class="auth-card hidden">
+            <div class="auth-logo">
+                <div class="auth-logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <span class="auth-logo-text">Study<span>English</span></span>
+            </div>
+            <h2 class="auth-title">Chào mừng trở lại!</h2>
+            <p class="auth-subtitle">Đăng nhập để tiếp tục hành trình học tập của bạn.</p>
+
+            <div id="login-msg" class="auth-msg hidden"></div>
+
+            <form id="form-login" novalidate>
+                <div class="auth-form-group">
+                    <label class="auth-label">Email</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-envelope field-icon"></i>
+                        <input id="login-email" type="email" class="auth-input" placeholder="your@email.com" required
+                            autocomplete="email">
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label" style="display:flex;justify-content:space-between;">
+                        Mật khẩu
+                        <a href="#" class="auth-link" id="link-to-forgot"
+                            style="font-size:12px;text-transform:none;letter-spacing:0;">Quên mật khẩu?</a>
+                    </label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input id="login-password" type="password" class="auth-input" placeholder="••••••••" required
+                            autocomplete="current-password">
+                        <button type="button" class="toggle-pw" data-target="login-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <button id="btn-login" type="submit" class="btn-auth btn-auth-primary">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Đăng nhập
+                </button>
+            </form>
+
+            <p class="auth-footer-text">
+                Chưa có tài khoản? <a href="#" class="auth-link" id="link-to-register">Tạo tài khoản mới</a>
+            </p>
+        </div>
+
+        <!-- ══ SCREEN: REGISTER ═══════════════════════════════════════ -->
+        <div id="auth-screen-register" class="auth-card hidden">
+            <div class="auth-logo">
+                <div class="auth-logo-icon"><i class="fa-solid fa-user-plus"></i></div>
+                <span class="auth-logo-text">Study<span>English</span></span>
+            </div>
+            <h2 class="auth-title">Tạo tài khoản</h2>
+            <p class="auth-subtitle">Bắt đầu hành trình học TOEIC của bạn ngay hôm nay.</p>
+
+            <div id="register-msg" class="auth-msg hidden"></div>
+
+            <form id="form-register" novalidate>
+                <div class="auth-form-group">
+                    <label class="auth-label">Email</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-envelope field-icon"></i>
+                        <input id="reg-email" type="email" class="auth-input" placeholder="your@email.com" required
+                            autocomplete="email">
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Tên người dùng</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-user field-icon"></i>
+                        <input id="reg-username" type="text" class="auth-input" placeholder="tên_của_bạn" required
+                            autocomplete="username">
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Mật khẩu</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input id="reg-password" type="password" class="auth-input" placeholder="Tối thiểu 8 ký tự"
+                            required autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="reg-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                    <div class="pw-strength-bar">
+                        <div class="pw-strength-fill" id="pw-strength-fill"></div>
+                    </div>
+                    <div class="pw-strength-text" id="pw-strength-text"></div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Xác nhận mật khẩu</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-shield-halved field-icon"></i>
+                        <input id="reg-confirm-password" type="password" class="auth-input"
+                            placeholder="Nhập lại mật khẩu" required autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="reg-confirm-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <button id="btn-register" type="submit" class="btn-auth btn-auth-primary">
+                    <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
+                </button>
+            </form>
+
+            <p class="auth-footer-text">
+                Đã có tài khoản? <a href="#" class="auth-link" id="link-to-login">Đăng nhập</a>
+            </p>
+        </div>
+
+        <!-- ══ SCREEN: FORGOT PASSWORD ════════════════════════════════ -->
+        <div id="auth-screen-forgot" class="auth-card hidden">
+            <div class="auth-logo">
+                <div class="auth-logo-icon"><i class="fa-solid fa-key"></i></div>
+                <span class="auth-logo-text">Study<span>English</span></span>
+            </div>
+            <h2 class="auth-title">Quên mật khẩu?</h2>
+            <p class="auth-subtitle">Nhập email đăng ký của bạn. Chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu.</p>
+
+            <div id="forgot-msg" class="auth-msg hidden"></div>
+
+            <form id="form-forgot" novalidate>
+                <div class="auth-form-group">
+                    <label class="auth-label">Email đăng ký</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-envelope field-icon"></i>
+                        <input id="forgot-email" type="email" class="auth-input" placeholder="your@email.com" required
+                            autocomplete="email">
+                    </div>
+                </div>
+                <button id="btn-forgot" type="submit" class="btn-auth btn-auth-primary">
+                    <i class="fa-solid fa-paper-plane"></i> Gửi hướng dẫn đặt lại
+                </button>
+            </form>
+
+            <p class="auth-footer-text">
+                <a href="#" class="auth-link" id="link-to-login-2"><i class="fa-solid fa-arrow-left"></i> Quay lại đăng
+                    nhập</a>
+            </p>
+        </div>
+
+        <!-- ══ SCREEN: FORGOT SENT (confirmation) ════════════════════ -->
+        <div id="auth-screen-forgot-sent" class="auth-card hidden" style="text-align:center;">
+            <div class="auth-sent-icon"><i class="fa-solid fa-envelope-circle-check"></i></div>
+            <h2 class="auth-title" style="text-align:center;">Kiểm tra email!</h2>
+            <p class="auth-subtitle" style="text-align:center;">
+                Nếu email tồn tại trong hệ thống, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu trong vài phút.<br><br>
+                <strong style="color:#94a3b8;">Chế độ dev:</strong> Token được in ra console server.
+            </p>
+            <button type="button" class="btn-auth btn-auth-primary" onclick="AuthUI.showScreen('reset')">
+                <i class="fa-solid fa-input-text"></i> Nhập token thủ công
+            </button>
+            <p class="auth-footer-text" style="margin-top:16px;">
+                <a href="#" class="auth-link" id="link-to-login-3"><i class="fa-solid fa-arrow-left"></i> Quay lại đăng
+                    nhập</a>
+            </p>
+        </div>
+
+        <!-- ══ SCREEN: RESET PASSWORD ═════════════════════════════════ -->
+        <div id="auth-screen-reset" class="auth-card hidden">
+            <div class="auth-logo">
+                <div class="auth-logo-icon"><i class="fa-solid fa-lock-open"></i></div>
+                <span class="auth-logo-text">Study<span>English</span></span>
+            </div>
+            <h2 class="auth-title">Đặt lại mật khẩu</h2>
+            <p class="auth-subtitle">Nhập token từ email và mật khẩu mới của bạn.</p>
+
+            <div id="reset-msg" class="auth-msg hidden"></div>
+
+            <form id="form-reset" novalidate>
+                <div class="auth-form-group">
+                    <label class="auth-label">Token đặt lại</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-fingerprint field-icon"></i>
+                        <input id="reset-token-input" type="text" class="auth-input"
+                            placeholder="Dán token từ email vào đây" required>
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Mật khẩu mới</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input id="reset-new-password" type="password" class="auth-input"
+                            placeholder="Tối thiểu 8 ký tự" required autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="reset-new-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Xác nhận mật khẩu mới</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-shield-halved field-icon"></i>
+                        <input id="reset-confirm-password" type="password" class="auth-input"
+                            placeholder="Nhập lại mật khẩu mới" required autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="reset-confirm-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <button id="btn-reset" type="submit" class="btn-auth btn-auth-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Lưu mật khẩu mới
+                </button>
+            </form>
+        </div>
+
+        <!-- ══ SCREEN: CHANGE PASSWORD (modal above app) ══════════════ -->
+        <div id="auth-screen-change-password" class="auth-card hidden" style="max-width:440px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                <h2 class="auth-title" style="margin:0;">Đổi mật khẩu</h2>
+                <button onclick="AuthUI.hide()"
+                    style="background:none;border:none;color:#64748b;cursor:pointer;font-size:20px;"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="auth-subtitle" style="margin-top:0;">Nhập mật khẩu hiện tại và mật khẩu mới. Tất cả phiên đăng
+                nhập khác sẽ bị đăng xuất.</p>
+
+            <div id="change-password-msg" class="auth-msg hidden"></div>
+
+            <form id="form-change-password" novalidate>
+                <div class="auth-form-group">
+                    <label class="auth-label">Mật khẩu hiện tại</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input id="cp-current-password" type="password" class="auth-input"
+                            placeholder="Mật khẩu đang dùng" required>
+                        <button type="button" class="toggle-pw" data-target="cp-current-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Mật khẩu mới</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-lock-open field-icon"></i>
+                        <input id="cp-new-password" type="password" class="auth-input" placeholder="Tối thiểu 8 ký tự"
+                            required autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="cp-new-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label class="auth-label">Xác nhận mật khẩu mới</label>
+                    <div class="auth-input-wrapper">
+                        <i class="fa-solid fa-shield-halved field-icon"></i>
+                        <input id="cp-confirm-password" type="password" class="auth-input"
+                            placeholder="Nhập lại mật khẩu mới" required autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="cp-confirm-password" tabindex="-1"><i
+                                class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                </div>
+                <button id="btn-change-password" type="submit" class="btn-auth btn-auth-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Lưu mật khẩu mới
+                </button>
+            </form>
+        </div>
+
+    </div><!-- /#auth-overlay -->
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!--  MAIN APP (hidden until login)                                  -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="app-container" class="app-container" style="display:none">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
@@ -42,11 +306,21 @@
                 </a>
             </nav>
             <div class="sidebar-footer">
-                <div class="current-user">
-                    <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
-                    <div class="user-info">
-                        <span class="username">Học viên</span>
-                        <span class="user-status">Đang trực tuyến</span>
+                <div class="current-user" style="align-items:flex-start;flex-direction:column;gap:0;">
+                    <div style="display:flex;align-items:center;gap:12px;width:100%;">
+                        <div class="sidebar-user-avatar" id="sidebar-avatar-letter">U</div>
+                        <div class="user-info" style="flex:1;min-width:0;">
+                            <span class="sidebar-user-name" id="sidebar-username">Học viên</span>
+                            <span class="sidebar-user-role" id="sidebar-user-role">🎓 Học viên</span>
+                        </div>
+                    </div>
+                    <div class="sidebar-user-actions">
+                        <button class="sidebar-user-btn" id="link-change-password">
+                            <i class="fa-solid fa-lock"></i> Đổi mật khẩu
+                        </button>
+                        <button class="sidebar-user-btn logout-btn" id="btn-logout">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất
+                        </button>
                     </div>
                 </div>
             </div>
@@ -83,7 +357,8 @@
                             <div class="glass-card welcome-banner">
                                 <div class="banner-content">
                                     <h2>Chào mừng bạn trở lại học tập! <span class="wave">👋</span></h2>
-                                    <p>Hôm nay bạn có các bài học ngữ pháp nền và luyện nghe theo lộ trình TOEIC 30 ngày. Hãy cố gắng duy trì thói quen học mỗi tối nhé!</p>
+                                    <p>Hôm nay bạn có các bài học ngữ pháp nền và luyện nghe theo lộ trình TOEIC 30
+                                        ngày. Hãy cố gắng duy trì thói quen học mỗi tối nhé!</p>
                                     <button class="btn btn-primary btn-glow" id="start-today-btn">
                                         <i class="fa-solid fa-play"></i> Học ngay hôm nay
                                     </button>
@@ -101,7 +376,8 @@
                                         <span class="stat-value" id="stat-tasks-completed">0/30</span>
                                     </div>
                                     <div class="stat-progress">
-                                        <div class="progress-bar purple" style="width: 0%" id="stat-tasks-progress"></div>
+                                        <div class="progress-bar purple" style="width: 0%" id="stat-tasks-progress">
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="glass-card stat-card">
@@ -127,7 +403,8 @@
                                 </div>
                                 <div class="card-body">
                                     <ul class="task-todo-list" id="today-tasks-list">
-                                        <li class="loading-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải danh sách tác vụ...</li>
+                                        <li class="loading-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang
+                                            tải danh sách tác vụ...</li>
                                     </ul>
                                 </div>
                             </div>
@@ -183,7 +460,8 @@
                                         <span class="srs-count" id="due-vocab-count">0</span>
                                         <span class="srs-label">từ đến hạn ôn</span>
                                     </div>
-                                    <p class="srs-desc">Hệ thống nhắc nhở ôn tập thông minh dựa trên độ nhớ từ của bạn.</p>
+                                    <p class="srs-desc">Hệ thống nhắc nhở ôn tập thông minh dựa trên độ nhớ từ của bạn.
+                                    </p>
                                     <button class="btn btn-secondary btn-glow w-100" id="start-srs-quick-btn">
                                         <i class="fa-solid fa-graduation-cap"></i> Ôn tập ngay
                                     </button>
@@ -207,21 +485,31 @@
                                         </select>
                                     </div>
                                     <div class="plan-action-buttons">
-                                        <button class="btn btn-secondary btn-sm" id="btn-create-plan" title="Tạo kế hoạch mới"><i class="fa-solid fa-plus"></i> Thêm lộ trình</button>
-                                        <button class="btn btn-secondary btn-sm" id="btn-edit-plan" title="Chỉnh sửa lộ trình hiện tại"><i class="fa-solid fa-pen"></i> Sửa lộ trình</button>
+                                        <button class="btn btn-secondary btn-sm" id="btn-create-plan"
+                                            title="Tạo kế hoạch mới"><i class="fa-solid fa-plus"></i> Thêm lộ
+                                            trình</button>
+                                        <button class="btn btn-secondary btn-sm" id="btn-edit-plan"
+                                            title="Chỉnh sửa lộ trình hiện tại"><i class="fa-solid fa-pen"></i> Sửa lộ
+                                            trình</button>
                                     </div>
                                 </div>
-                                <p id="plan-description">Kế hoạch chi tiết tự học TOEIC. Bấm chọn từng ngày để cập nhật trạng thái.</p>
+                                <p id="plan-description">Kế hoạch chi tiết tự học TOEIC. Bấm chọn từng ngày để cập nhật
+                                    trạng thái.</p>
                                 <div class="plan-meta-pills">
-                                    <span class="meta-pill"><i class="fa-solid fa-bullseye"></i> Mục tiêu: <strong id="plan-target">Listening 245+, Reading 205+</strong></span>
-                                    <span class="meta-pill"><i class="fa-regular fa-calendar"></i> Bắt đầu: <strong id="plan-start-date">03/06/2026</strong></span>
+                                    <span class="meta-pill"><i class="fa-solid fa-bullseye"></i> Mục tiêu: <strong
+                                            id="plan-target">Listening 245+, Reading 205+</strong></span>
+                                    <span class="meta-pill"><i class="fa-regular fa-calendar"></i> Bắt đầu: <strong
+                                            id="plan-start-date">03/06/2026</strong></span>
                                 </div>
                             </div>
                             <div class="planner-overall-progress">
                                 <div class="progress-ring-container">
                                     <svg class="progress-ring" width="100" height="100">
-                                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="42" cx="50" cy="50"/>
-                                        <circle class="progress-ring__circle" id="overall-progress-ring" stroke="var(--accent-cyan)" stroke-width="8" stroke-dasharray="263.89" stroke-dashoffset="263.89" fill="transparent" r="42" cx="50" cy="50"/>
+                                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)"
+                                            stroke-width="8" fill="transparent" r="42" cx="50" cy="50" />
+                                        <circle class="progress-ring__circle" id="overall-progress-ring"
+                                            stroke="var(--accent-cyan)" stroke-width="8" stroke-dasharray="263.89"
+                                            stroke-dashoffset="263.89" fill="transparent" r="42" cx="50" cy="50" />
                                     </svg>
                                     <div class="progress-ring-text" id="overall-progress-text">0%</div>
                                 </div>
@@ -242,9 +530,12 @@
                 <!-- VIEW 3: VOCABULARY SMART LEARNING -->
                 <section id="vocab-view" class="view">
                     <div class="vocab-tab-header">
-                        <button class="vocab-tab-btn active" data-subtab="vocab-deck"><i class="fa-solid fa-images"></i> Tất cả từ vựng</button>
-                        <button class="vocab-tab-btn" data-subtab="vocab-quiz" id="vocab-quiz-tab-trigger"><i class="fa-solid fa-gamepad"></i> Học & Ôn tập</button>
-                        <button class="vocab-tab-btn" data-subtab="vocab-add"><i class="fa-solid fa-plus"></i> Thêm từ mới</button>
+                        <button class="vocab-tab-btn active" data-subtab="vocab-deck"><i class="fa-solid fa-images"></i>
+                            Tất cả từ vựng</button>
+                        <button class="vocab-tab-btn" data-subtab="vocab-quiz" id="vocab-quiz-tab-trigger"><i
+                                class="fa-solid fa-gamepad"></i> Học & Ôn tập</button>
+                        <button class="vocab-tab-btn" data-subtab="vocab-add"><i class="fa-solid fa-plus"></i> Thêm từ
+                            mới</button>
                     </div>
 
                     <!-- Subtab 1: Vocab Deck -->
@@ -252,7 +543,8 @@
                         <div class="vocab-search-bar mb-4">
                             <div class="search-input-wrapper">
                                 <i class="fa-solid fa-magnifying-glass"></i>
-                                <input type="text" id="vocab-search-input" placeholder="Tìm kiếm từ vựng (ví dụ: apply, shipment)...">
+                                <input type="text" id="vocab-search-input"
+                                    placeholder="Tìm kiếm từ vựng (ví dụ: apply, shipment)...">
                             </div>
                             <select id="vocab-filter-status" class="form-select">
                                 <option value="">Tất cả trạng thái</option>
@@ -261,9 +553,11 @@
                             </select>
                             <div class="date-filter-wrapper">
                                 <i class="fa-regular fa-calendar"></i>
-                                <input type="date" id="vocab-filter-date" class="form-control" title="Lọc theo ngày lưu">
+                                <input type="date" id="vocab-filter-date" class="form-control"
+                                    title="Lọc theo ngày lưu">
                             </div>
-                            <button class="btn btn-secondary btn-glow" id="btn-toggle-select-mode" style="padding: 12px 20px; font-weight: 600; white-space: nowrap;">
+                            <button class="btn btn-secondary btn-glow" id="btn-toggle-select-mode"
+                                style="padding: 12px 20px; font-weight: 600; white-space: nowrap;">
                                 <i class="fa-solid fa-graduation-cap"></i> Học từ mới
                             </button>
                         </div>
@@ -272,15 +566,22 @@
                         <div class="vocab-bulk-actions mb-4 hidden" id="vocab-bulk-bar">
                             <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    <input type="checkbox" id="vocab-select-all" style="width: 18px; height: 18px; cursor: pointer;">
-                                    <label for="vocab-select-all" class="m-0 text-secondary" style="font-weight: 500; cursor: pointer; font-size: 14px;">Chọn tất cả</label>
-                                    <span class="badge blue" id="vocab-selected-count" style="font-size: 12px; padding: 4px 8px;">Đã chọn 0 từ</span>
+                                    <input type="checkbox" id="vocab-select-all"
+                                        style="width: 18px; height: 18px; cursor: pointer;">
+                                    <label for="vocab-select-all" class="m-0 text-secondary"
+                                        style="font-weight: 500; cursor: pointer; font-size: 14px;">Chọn tất cả</label>
+                                    <span class="badge blue" id="vocab-selected-count"
+                                        style="font-size: 12px; padding: 4px 8px;">Đã chọn 0 từ</span>
                                 </div>
                                 <div class="d-flex gap-2">
-                                    <button class="btn btn-primary btn-sm btn-glow" id="btn-learn-selected"><i class="fa-solid fa-graduation-cap"></i> Học từ đã chọn</button>
-                                    <button class="btn btn-success btn-sm" id="btn-mark-selected-mastered"><i class="fa-solid fa-circle-check"></i> Đã thuộc</button>
-                                    <button class="btn btn-warning btn-sm text-dark" id="btn-mark-selected-learning"><i class="fa-solid fa-rotate-left"></i> Học lại</button>
-                                    <button class="btn btn-secondary btn-sm" id="btn-cancel-select"><i class="fa-solid fa-xmark"></i> Hủy</button>
+                                    <button class="btn btn-primary btn-sm btn-glow" id="btn-learn-selected"><i
+                                            class="fa-solid fa-graduation-cap"></i> Học từ đã chọn</button>
+                                    <button class="btn btn-success btn-sm" id="btn-mark-selected-mastered"><i
+                                            class="fa-solid fa-circle-check"></i> Đã thuộc</button>
+                                    <button class="btn btn-warning btn-sm text-dark" id="btn-mark-selected-learning"><i
+                                            class="fa-solid fa-rotate-left"></i> Học lại</button>
+                                    <button class="btn btn-secondary btn-sm" id="btn-cancel-select"><i
+                                            class="fa-solid fa-xmark"></i> Hủy</button>
                                 </div>
                             </div>
                         </div>
@@ -304,8 +605,10 @@
                                 Hệ thống sẽ ưu tiên các từ bạn chưa thuộc để ôn luyện trước.
                             </p>
                             <div class="quiz-info-pills">
-                                <span class="info-pill"><i class="fa-solid fa-circle-question"></i> Chưa thuộc: <strong id="quiz-due-count">0 từ</strong></span>
-                                <span class="info-pill"><i class="fa-solid fa-circle-check"></i> Đã thuộc: <strong id="quiz-learning-count">0 từ</strong></span>
+                                <span class="info-pill"><i class="fa-solid fa-circle-question"></i> Chưa thuộc: <strong
+                                        id="quiz-due-count">0 từ</strong></span>
+                                <span class="info-pill"><i class="fa-solid fa-circle-check"></i> Đã thuộc: <strong
+                                        id="quiz-learning-count">0 từ</strong></span>
                             </div>
                             <button class="btn btn-primary btn-glow btn-lg mt-4" id="start-quiz-btn">
                                 Bắt đầu học ngay
@@ -315,11 +618,14 @@
                         <!-- Interactive Quiz Card -->
                         <div class="quiz-container hidden" id="quiz-game-screen">
                             <div class="quiz-header">
-                                <div class="quiz-progress-text">Thẻ từ: <span id="quiz-current-index">1</span>/<span id="quiz-total-count">10</span></div>
+                                <div class="quiz-progress-text">Thẻ từ: <span id="quiz-current-index">1</span>/<span
+                                        id="quiz-total-count">10</span></div>
                                 <div class="quiz-progress-bar">
-                                    <div class="quiz-progress-fill" id="quiz-progress-bar-fill" style="width: 10%"></div>
+                                    <div class="quiz-progress-fill" id="quiz-progress-bar-fill" style="width: 10%">
+                                    </div>
                                 </div>
-                                <button class="btn-close-quiz" id="exit-quiz-btn"><i class="fa-solid fa-xmark"></i></button>
+                                <button class="btn-close-quiz" id="exit-quiz-btn"><i
+                                        class="fa-solid fa-xmark"></i></button>
                             </div>
 
                             <div class="glass-card quiz-card">
@@ -328,40 +634,47 @@
                                         <span class="badge purple" id="quiz-pos">v</span>
                                         <span class="srs-badge" id="quiz-srs-level">Đang học</span>
                                     </div>
-                                    
+
                                     <div class="quiz-question-area">
                                         <h1 class="quiz-word" id="quiz-word">apply</h1>
-                                        <button class="btn-voice" id="quiz-voice-btn" title="Phát âm"><i class="fa-solid fa-volume-high"></i></button>
+                                        <button class="btn-voice" id="quiz-voice-btn" title="Phát âm"><i
+                                                class="fa-solid fa-volume-high"></i></button>
                                     </div>
 
                                     <!-- Context & Illustration -->
                                     <div class="quiz-clues">
                                         <div class="clue-image-container" id="quiz-image-container">
                                             <!-- Dynamically populated or search placeholder -->
-                                            <div class="image-overlay"><i class="fa-regular fa-image"></i> Hình ảnh gợi ý</div>
+                                            <div class="image-overlay"><i class="fa-regular fa-image"></i> Hình ảnh gợi
+                                                ý</div>
                                             <img src="" alt="Gợi ý" id="quiz-image">
                                         </div>
                                         <div class="clue-text-container">
                                             <h4><i class="fa-regular fa-lightbulb"></i> Câu ngữ cảnh:</h4>
-                                            <p class="context-sentence" id="quiz-context-sentence">You should <span class="word-blank">_______</span> for the job today.</p>
-                                            <p class="context-meaning hidden" id="quiz-context-meaning">Bạn nên nộp đơn xin việc hôm nay.</p>
+                                            <p class="context-sentence" id="quiz-context-sentence">You should <span
+                                                    class="word-blank">_______</span> for the job today.</p>
+                                            <p class="context-meaning hidden" id="quiz-context-meaning">Bạn nên nộp đơn
+                                                xin việc hôm nay.</p>
                                         </div>
                                     </div>
 
                                     <!-- Answer Input Section -->
                                     <div class="quiz-answer-section" id="quiz-input-area">
-                                        <input type="text" id="quiz-meaning-input" placeholder="Ghi nghĩa tiếng Việt của từ này..." autocomplete="off">
-                                        <button class="btn btn-primary btn-glow" id="quiz-submit-answer-btn">Kiểm tra</button>
+                                        <input type="text" id="quiz-meaning-input"
+                                            placeholder="Ghi nghĩa tiếng Việt của từ này..." autocomplete="off">
+                                        <button class="btn btn-primary btn-glow" id="quiz-submit-answer-btn">Kiểm
+                                            tra</button>
                                     </div>
 
                                     <!-- Answer Result Section (Hidden initially) -->
                                     <div class="quiz-result-section hidden" id="quiz-result-area">
                                         <div class="result-message" id="quiz-result-message">Chính xác!</div>
-                                        
+
                                         <div class="answer-reveal">
                                             <div class="reveal-box">
                                                 <h5>Nghĩa chính xác:</h5>
-                                                <p class="correct-meaning" id="quiz-correct-meaning">nộp đơn, áp dụng</p>
+                                                <p class="correct-meaning" id="quiz-correct-meaning">nộp đơn, áp dụng
+                                                </p>
                                             </div>
                                             <div class="reveal-box" id="quiz-word-family-reveal">
                                                 <h5>Word Family:</h5>
@@ -370,13 +683,14 @@
                                                 </ul>
                                             </div>
                                         </div>
-                                        
+
                                         <div class="notes-reveal" id="quiz-notes-reveal">
                                             <h5>Ghi chú học tập:</h5>
                                             <p id="quiz-notes"></p>
                                         </div>
 
-                                        <p class="srs-question mt-4">Kết quả học tập: Bạn có nhớ chính xác từ này không?</p>
+                                        <p class="srs-question mt-4">Kết quả học tập: Bạn có nhớ chính xác từ này không?
+                                        </p>
                                         <div class="srs-action-buttons">
                                             <button class="btn btn-danger" id="srs-forgot-btn">
                                                 <i class="fa-solid fa-xmark"></i> Chưa thuộc (Học lại)
@@ -415,8 +729,11 @@
                                         <div class="form-group col-8">
                                             <label for="vocab-word">Từ tiếng Anh <span class="required">*</span></label>
                                             <div class="input-with-action">
-                                                <input type="text" id="vocab-word" required placeholder="Ví dụ: signature" class="form-control">
-                                                <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch-unsplash" title="Lấy hình minh họa ngẫu nhiên"><i class="fa-solid fa-image"></i> Tìm ảnh</button>
+                                                <input type="text" id="vocab-word" required
+                                                    placeholder="Ví dụ: signature" class="form-control">
+                                                <button type="button" class="btn btn-secondary btn-sm"
+                                                    id="btn-fetch-unsplash" title="Lấy hình minh họa ngẫu nhiên"><i
+                                                        class="fa-solid fa-image"></i> Tìm ảnh</button>
                                             </div>
                                         </div>
                                         <div class="form-group col-4">
@@ -432,23 +749,31 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="vocab-meaning">Nghĩa tiếng Việt <span class="required">*</span></label>
-                                        <input type="text" id="vocab-meaning" required placeholder="Ví dụ: chữ ký" class="form-control">
+                                        <label for="vocab-meaning">Nghĩa tiếng Việt <span
+                                                class="required">*</span></label>
+                                        <input type="text" id="vocab-meaning" required placeholder="Ví dụ: chữ ký"
+                                            class="form-control">
                                     </div>
 
                                     <div class="form-group">
                                         <label for="vocab-context">Câu ngữ cảnh tiếng Anh</label>
-                                        <textarea id="vocab-context" rows="2" placeholder="Ví dụ: Please put your signature on the dotted line." class="form-control"></textarea>
+                                        <textarea id="vocab-context" rows="2"
+                                            placeholder="Ví dụ: Please put your signature on the dotted line."
+                                            class="form-control"></textarea>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="vocab-context-meaning">Nghĩa câu ngữ cảnh</label>
-                                        <input type="text" id="vocab-context-meaning" placeholder="Ví dụ: Vui lòng ký tên của bạn lên dòng kẻ chấm." class="form-control">
+                                        <input type="text" id="vocab-context-meaning"
+                                            placeholder="Ví dụ: Vui lòng ký tên của bạn lên dòng kẻ chấm."
+                                            class="form-control">
                                     </div>
 
                                     <div class="form-group">
                                         <label for="vocab-illustration">Đường dẫn hình ảnh minh họa (URL)</label>
-                                        <input type="url" id="vocab-illustration" placeholder="Ví dụ: https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=500" class="form-control">
+                                        <input type="url" id="vocab-illustration"
+                                            placeholder="Ví dụ: https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=500"
+                                            class="form-control">
                                     </div>
 
                                     <div class="form-group">
@@ -463,7 +788,9 @@
                                                     <option value="adv">adv</option>
                                                 </select>
                                                 <input type="text" placeholder="Nghĩa" class="form-control wf-meaning">
-                                                <button type="button" class="btn-remove-wf" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+                                                <button type="button" class="btn-remove-wf"
+                                                    onclick="this.parentElement.remove()"><i
+                                                        class="fa-solid fa-trash"></i></button>
                                             </div>
                                         </div>
                                         <button type="button" class="btn btn-secondary btn-sm mt-2" id="btn-add-wf-row">
@@ -473,12 +800,15 @@
 
                                     <div class="form-group">
                                         <label for="vocab-notes">Ghi chú học tập (Ví dụ: ngữ pháp, lỗi hay sai)</label>
-                                        <textarea id="vocab-notes" rows="2" placeholder="Ví dụ: Rất dễ nhầm với sign (v/n). Signature là danh từ chính thức." class="form-control"></textarea>
+                                        <textarea id="vocab-notes" rows="2"
+                                            placeholder="Ví dụ: Rất dễ nhầm với sign (v/n). Signature là danh từ chính thức."
+                                            class="form-control"></textarea>
                                     </div>
 
                                     <div class="form-actions mt-4">
                                         <button type="reset" class="btn btn-secondary">Nhập lại</button>
-                                        <button type="submit" class="btn btn-primary btn-glow"><i class="fa-solid fa-floppy-disk"></i> Lưu từ vựng</button>
+                                        <button type="submit" class="btn btn-primary btn-glow"><i
+                                                class="fa-solid fa-floppy-disk"></i> Lưu từ vựng</button>
                                     </div>
                                 </form>
                             </div>
@@ -493,8 +823,10 @@
                             <h3><i class="fa-regular fa-bell"></i> Cấu hình nhắc nhở học tập hàng ngày</h3>
                         </div>
                         <div class="card-body">
-                            <p class="mb-4">Hệ thống sử dụng **Browser Notifications API** để gửi nhắc nhở học tập trực tiếp lên màn hình máy tính của bạn khi đến giờ cấu hình, kèm theo âm thanh thông báo.</p>
-                            
+                            <p class="mb-4">Hệ thống sử dụng **Browser Notifications API** để gửi nhắc nhở học tập trực
+                                tiếp lên màn hình máy tính của bạn khi đến giờ cấu hình, kèm theo âm thanh thông báo.
+                            </p>
+
                             <div class="reminders-list" id="reminders-list-container">
                                 <!-- Loading State -->
                                 <div class="loading-state text-center py-3">
@@ -509,7 +841,8 @@
                                 <div class="form-row">
                                     <div class="form-group col-6">
                                         <label for="rem-title">Tiêu đề nhắc nhở <span class="required">*</span></label>
-                                        <input type="text" id="rem-title" required placeholder="Ví dụ: Giờ ôn thi tiếng Anh tối" class="form-control">
+                                        <input type="text" id="rem-title" required
+                                            placeholder="Ví dụ: Giờ ôn thi tiếng Anh tối" class="form-control">
                                     </div>
                                     <div class="form-group col-3">
                                         <label for="rem-time">Giờ nhắc (HH:MM) <span class="required">*</span></label>
@@ -523,7 +856,8 @@
                                         </select>
                                     </div>
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-glow mt-3"><i class="fa-solid fa-plus"></i> Thêm nhắc nhở</button>
+                                <button type="submit" class="btn btn-primary btn-glow mt-3"><i
+                                        class="fa-solid fa-plus"></i> Thêm nhắc nhở</button>
                             </form>
                         </div>
                     </div>
@@ -533,7 +867,8 @@
                             <h3><i class="fa-solid fa-circle-question"></i> Kiểm tra & Cấp quyền Trình duyệt</h3>
                         </div>
                         <div class="card-body">
-                            <p class="mb-3">Nếu bạn không nhận được nhắc nhở, hãy bấm vào nút kiểm tra bên dưới để kích hoạt quyền thông báo và kiểm tra âm thanh.</p>
+                            <p class="mb-3">Nếu bạn không nhận được nhắc nhở, hãy bấm vào nút kiểm tra bên dưới để kích
+                                hoạt quyền thông báo và kiểm tra âm thanh.</p>
                             <div class="d-flex gap-3">
                                 <button class="btn btn-secondary btn-glow" id="btn-request-notification">
                                     <i class="fa-solid fa-key"></i> Cho phép thông báo trình duyệt
@@ -548,6 +883,7 @@
             </div>
         </main>
     </div>
+    </div><!-- /#app-container -->
 
     <!-- Details Modal for Study Day -->
     <div class="modal-backdrop" id="task-details-modal">
@@ -579,7 +915,8 @@
                     <div class="form-row">
                         <div class="form-group col-6">
                             <label for="edit-task-time">Khung giờ (Time Slot)</label>
-                            <input type="text" id="edit-task-time" class="form-control" placeholder="Ví dụ: 21:00 - 24:00">
+                            <input type="text" id="edit-task-time" class="form-control"
+                                placeholder="Ví dụ: 21:00 - 24:00">
                         </div>
                         <div class="form-group col-6">
                             <label for="edit-task-day-num">Ngày thứ mấy (Day Number)</label>
@@ -588,8 +925,10 @@
                     </div>
                     <div class="form-row mt-2 mb-3" id="edit-task-is-additional-container">
                         <div class="form-group col-12 d-flex align-items-center gap-2">
-                            <input type="checkbox" id="edit-task-is-additional" style="width: 18px; height: 18px; cursor: pointer;">
-                            <label for="edit-task-is-additional" class="m-0 text-secondary" style="font-size: 14px; cursor: pointer; font-weight: 500;">
+                            <input type="checkbox" id="edit-task-is-additional"
+                                style="width: 18px; height: 18px; cursor: pointer;">
+                            <label for="edit-task-is-additional" class="m-0 text-secondary"
+                                style="font-size: 14px; cursor: pointer; font-weight: 500;">
                                 Học bổ sung (Màu nền khác để phân biệt, hiển thị riêng biệt)
                             </label>
                         </div>
@@ -611,11 +950,13 @@
             </div>
             <div class="modal-footer justify-content-between">
                 <div>
-                    <button class="btn btn-danger btn-sm hidden" id="btn-modal-delete-task"><i class="fa-regular fa-trash-can"></i> Xóa ngày học</button>
+                    <button class="btn btn-danger btn-sm hidden" id="btn-modal-delete-task"><i
+                            class="fa-regular fa-trash-can"></i> Xóa ngày học</button>
                 </div>
                 <div class="d-flex gap-3">
                     <button class="btn btn-secondary" id="btn-modal-close">Đóng</button>
-                    <button class="btn btn-secondary" id="btn-modal-edit-task"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+                    <button class="btn btn-secondary" id="btn-modal-edit-task"><i class="fa-solid fa-pen"></i> Chỉnh
+                        sửa</button>
                     <button class="btn btn-secondary hidden" id="btn-modal-edit-cancel">Hủy</button>
                     <button class="btn btn-success btn-glow" id="btn-modal-complete-task">
                         <i class="fa-solid fa-check"></i> Đánh dấu hoàn thành
@@ -629,7 +970,8 @@
     </div>
 
     <!-- Hidden audio element for reminders -->
-    <audio id="reminder-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-500.wav" preload="auto"></audio>
+    <audio id="reminder-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-500.wav"
+        preload="auto"></audio>
 
     <!-- Modal to Add/Edit Plan -->
     <div class="modal-backdrop" id="plan-details-modal">
@@ -642,11 +984,13 @@
                 <form id="plan-edit-form">
                     <div class="form-group">
                         <label for="plan-form-title">Tên lộ trình <span class="required">*</span></label>
-                        <input type="text" id="plan-form-title" required placeholder="Ví dụ: Luyện nói tiếng Anh giao tiếp" class="form-control">
+                        <input type="text" id="plan-form-title" required
+                            placeholder="Ví dụ: Luyện nói tiếng Anh giao tiếp" class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="plan-form-target">Mục tiêu</label>
-                        <input type="text" id="plan-form-target" placeholder="Ví dụ: Đạt IELTS Speaking 7.0 hoặc phản xạ trôi chảy" class="form-control">
+                        <input type="text" id="plan-form-target"
+                            placeholder="Ví dụ: Đạt IELTS Speaking 7.0 hoặc phản xạ trôi chảy" class="form-control">
                     </div>
                     <div class="form-row">
                         <div class="form-group col-6">
@@ -664,23 +1008,29 @@
                     </div>
                     <div class="form-group">
                         <label for="plan-form-desc">Mô tả chi tiết</label>
-                        <textarea id="plan-form-desc" rows="3" placeholder="Mô tả lộ trình học tập, tài liệu học..." class="form-control"></textarea>
+                        <textarea id="plan-form-desc" rows="3" placeholder="Mô tả lộ trình học tập, tài liệu học..."
+                            class="form-control"></textarea>
                     </div>
                 </form>
             </div>
             <div class="modal-footer justify-content-between">
                 <div>
-                    <button class="btn btn-danger" id="btn-delete-plan-action"><i class="fa-regular fa-trash-can"></i> Xóa lộ trình</button>
+                    <button class="btn btn-danger" id="btn-delete-plan-action"><i class="fa-regular fa-trash-can"></i>
+                        Xóa lộ trình</button>
                 </div>
                 <div class="d-flex gap-3">
                     <button class="btn btn-secondary" id="btn-close-plan-modal-close">Hủy</button>
-                    <button class="btn btn-primary btn-glow" id="btn-save-plan-action"><i class="fa-solid fa-floppy-disk"></i> Lưu lộ trình</button>
+                    <button class="btn btn-primary btn-glow" id="btn-save-plan-action"><i
+                            class="fa-solid fa-floppy-disk"></i> Lưu lộ trình</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Auth Logic (load BEFORE app.js) -->
+    <script src="js/auth.js?v=2"></script>
     <!-- Custom App Logic JS -->
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
+
 </html>

@@ -3,9 +3,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base, SessionLocal
-from app.models import Plan, Task, Vocabulary, Reminder
+from app.models import Plan, Task, Vocabulary, Reminder, User, PasswordResetToken, RefreshToken
 from app.utils.parser import parse_doc_md
-from app.api import plans_router, vocab_router, reminders_router
+from app.api import plans_router, vocab_router, reminders_router, auth_router
 
 app = FastAPI(title="Study English & Vocabulary Manager", version="1.0.0")
 
@@ -37,14 +37,32 @@ def on_startup():
     # 2. Seed data if empty
     db = SessionLocal()
     try:
-        # Check if plans exist
-        if db.query(Plan).count() == 0:
-            print("No plans found in database. Seeding from DOC.md...")
+        # Ensure default user exists for seeded data
+        from app.utils.security import hash_password
+        default_user = db.query(User).filter(User.email == "test@example.com").first()
+        if not default_user:
+            default_user = User(
+                email="test@example.com",
+                username="testuser",
+                hashed_password=hash_password("12345678"),
+                is_active=True,
+                is_verified=True,
+                role="admin"
+            )
+            db.add(default_user)
+            db.commit()
+            db.refresh(default_user)
+            print("Default test user created: test@example.com / 12345678")
+
+        # Check if plans exist for this user
+        if db.query(Plan).filter(Plan.user_id == default_user.id).count() == 0:
+            print(f"No plans found for default user. Seeding from DOC.md...")
             parsed_data = parse_doc_md("DOC.md")
             if parsed_data:
                 # Create Plan
                 p_meta = parsed_data["plan"]
                 db_plan = Plan(
+                    user_id=default_user.id,
                     title=p_meta["title"],
                     description=p_meta["description"],
                     target=p_meta["target"],
@@ -70,8 +88,9 @@ def on_startup():
                 
                 # Create Vocabularies
                 for vocab_data in parsed_data["vocab"]:
-                    if db.query(Vocabulary).filter(Vocabulary.word == vocab_data["word"]).count() == 0:
+                    if db.query(Vocabulary).filter(Vocabulary.word == vocab_data["word"], Vocabulary.user_id == default_user.id).count() == 0:
                         db_vocab = Vocabulary(
+                            user_id=default_user.id,
                             word=vocab_data["word"],
                             part_of_speech=vocab_data["part_of_speech"],
                             meaning=vocab_data["meaning"],
@@ -85,6 +104,7 @@ def on_startup():
                 
                 # Create default Reminders
                 db_reminder = Reminder(
+                    user_id=default_user.id,
                     title="Giờ học TOEIC cố định (Part 5, Reading, Listening)",
                     reminder_time="21:00",
                     days_of_week="1,2,3,4,5,6,7",
@@ -106,6 +126,7 @@ def on_startup():
 app.include_router(plans_router, prefix="/api")
 app.include_router(vocab_router, prefix="/api")
 app.include_router(reminders_router, prefix="/api")
+app.include_router(auth_router, prefix="/api")
 
 # Serve static files
 # Ensure static directory exists

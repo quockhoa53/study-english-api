@@ -56,6 +56,39 @@ document.addEventListener('DOMContentLoaded', () => {
         setupTaskEditEvents();
     };
 
+    // Expose init for auth.js to call after successful login
+    window.__appInit = initSystem;
+
+    // Password strength meter (for register form)
+    const pwInput = document.getElementById('reg-password');
+    if (pwInput) {
+        pwInput.addEventListener('input', () => {
+            const val = pwInput.value;
+            const fill = document.getElementById('pw-strength-fill');
+            const text = document.getElementById('pw-strength-text');
+            if (!fill || !text) return;
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[a-z]/.test(val)) score++;
+            if (/\d/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const levels = [
+                { pct: '0%',   color: '#475569', label: '' },
+                { pct: '25%',  color: '#ef4444', label: 'Rất yếu' },
+                { pct: '50%',  color: '#f97316', label: 'Yếu' },
+                { pct: '75%',  color: '#eab308', label: 'Trung bình' },
+                { pct: '90%',  color: '#22c55e', label: 'Mạnh' },
+                { pct: '100%', color: '#06b6d4', label: 'Rất mạnh 💪' },
+            ];
+            const level = levels[score] || levels[0];
+            fill.style.width      = level.pct;
+            fill.style.background = level.color;
+            text.textContent      = level.label;
+            text.style.color      = level.color;
+        });
+    }
+
     const initTheme = () => {
         const themeToggle = document.getElementById('theme-toggle');
         const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -214,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const loadPlans = async () => {
         try {
-            const res = await fetch(`${API_BASE}/plans/`);
+            const res = await window.Auth.fetchAuth(`${API_BASE}/plans/`);
             state.plans = await res.json();
             
             if (state.plans.length > 0) {
@@ -254,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (selected) {
                 state.currentPlan = selected;
                 // Reload tasks of selected plan
-                const planRes = await fetch(`${API_BASE}/plans/${selected.id}`);
+                const planRes = await window.Auth.fetchAuth(`${API_BASE}/plans/${selected.id}`);
                 const fullPlan = await planRes.json();
                 state.tasks = fullPlan.tasks;
                 
@@ -335,13 +368,13 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 let res;
                 if (planModalMode === 'create') {
-                    res = await fetch(`${API_BASE}/plans/`, {
+                    res = await window.Auth.fetchAuth(`${API_BASE}/plans/`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
                 } else {
-                    res = await fetch(`${API_BASE}/plans/${state.currentPlan.id}`, {
+                    res = await window.Auth.fetchAuth(`${API_BASE}/plans/${state.currentPlan.id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
@@ -372,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!state.currentPlan) return;
             if (confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn lộ trình "${state.currentPlan.title}"? Tất cả các ngày học/tác vụ đi kèm sẽ bị xóa!`)) {
                 try {
-                    const res = await fetch(`${API_BASE}/plans/${state.currentPlan.id}`, {
+                    const res = await window.Auth.fetchAuth(`${API_BASE}/plans/${state.currentPlan.id}`, {
                         method: 'DELETE'
                     });
                     if (res.ok) {
@@ -403,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (state.currentPlan) {
-                const planRes = await fetch(`${API_BASE}/plans/${state.currentPlan.id}`);
+                const planRes = await window.Auth.fetchAuth(`${API_BASE}/plans/${state.currentPlan.id}`);
                 const fullPlan = await planRes.json();
                 state.tasks = fullPlan.tasks;
                 
@@ -418,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Get Vocab stats
-            const vocabRes = await fetch(`${API_BASE}/vocab/`);
+            const vocabRes = await window.Auth.fetchAuth(`${API_BASE}/vocab/`);
             state.vocabularies = await vocabRes.json();
             
             const learningCount = state.vocabularies.filter(v => v.status === 'learning').length;
@@ -428,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('stat-vocab-mastered').innerText = masteredCount;
 
             // Get due SRS count
-            const dueRes = await fetch(`${API_BASE}/vocab/due`);
+            const dueRes = await window.Auth.fetchAuth(`${API_BASE}/vocab/due`);
             state.dueVocabularies = await dueRes.json();
             document.getElementById('due-vocab-count').innerText = state.dueVocabularies.length;
             
@@ -525,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Fetch tasks for the current plan
-            const planRes = await fetch(`${API_BASE}/plans/${state.currentPlan.id}`);
+            const planRes = await window.Auth.fetchAuth(`${API_BASE}/plans/${state.currentPlan.id}`);
             const fullPlan = await planRes.json();
             state.tasks = fullPlan.tasks;
 
@@ -958,7 +991,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 let res;
                 if (state.activeTask) {
                     // Update task
-                    res = await fetch(`${API_BASE}/plans/tasks/${state.activeTask.id}`, {
+                    res = await window.Auth.fetchAuth(`${API_BASE}/plans/tasks/${state.activeTask.id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
@@ -970,7 +1003,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ...payload,
                         week_number: weekNumber
                     };
-                    res = await fetch(`${API_BASE}/plans/${state.currentPlan.id}/tasks`, {
+                    res = await window.Auth.fetchAuth(`${API_BASE}/plans/${state.currentPlan.id}/tasks`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(createPayload)
@@ -992,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!state.activeTask) return;
             if (confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn ngày học "${state.activeTask.title}"?`)) {
                 try {
-                    const res = await fetch(`${API_BASE}/plans/tasks/${state.activeTask.id}`, {
+                    const res = await window.Auth.fetchAuth(`${API_BASE}/plans/tasks/${state.activeTask.id}`, {
                         method: 'DELETE'
                     });
                     if (res.ok) {
@@ -1031,7 +1064,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (dateVal) params.push(`created_date=${encodeURIComponent(dateVal)}`);
             if (params.length > 0) url += `?${params.join('&')}`;
 
-            const res = await fetch(url);
+            const res = await window.Auth.fetchAuth(url);
             state.vocabularies = await res.json();
 
             if (state.vocabSelectionMode) {
@@ -1163,7 +1196,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const targetStatus = currentStatus === 'mastered' ? 'learning' : 'mastered';
                     
                     try {
-                        const res = await fetch(`${API_BASE}/vocab/bulk-status`, {
+                        const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/bulk-status`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ ids: [id], status: targetStatus })
@@ -1188,7 +1221,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const deleteVocab = async (vocabId) => {
         try {
-            const res = await fetch(`${API_BASE}/vocab/${vocabId}`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/${vocabId}`, {
                 method: 'DELETE'
             });
             if (res.ok) {
@@ -1313,7 +1346,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.selectedVocabIds.length === 0) return;
         
         try {
-            const res = await fetch(`${API_BASE}/vocab/bulk-status`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/bulk-status`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ids: state.selectedVocabIds, status: 'mastered' })
@@ -1334,7 +1367,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.selectedVocabIds.length === 0) return;
         
         try {
-            const res = await fetch(`${API_BASE}/vocab/bulk-status`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/bulk-status`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ids: state.selectedVocabIds, status: 'learning' })
@@ -1421,7 +1454,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            const res = await fetch(`${API_BASE}/vocab/`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(vocabPayload)
@@ -1455,10 +1488,10 @@ document.addEventListener('DOMContentLoaded', () => {
         endScreen.classList.add('hidden');
 
         try {
-            const vocabRes = await fetch(`${API_BASE}/vocab/`);
+            const vocabRes = await window.Auth.fetchAuth(`${API_BASE}/vocab/`);
             const allVocab = await vocabRes.json();
             
-            const dueRes = await fetch(`${API_BASE}/vocab/due`);
+            const dueRes = await window.Auth.fetchAuth(`${API_BASE}/vocab/due`);
             const dueVocab = await dueRes.json();
 
             const unlearnedCount = dueVocab.length;
@@ -1613,7 +1646,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const vocab = state.quiz.deck[state.quiz.currentIndex];
 
         try {
-            const res = await fetch(`${API_BASE}/vocab/${vocab.id}/review`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/${vocab.id}/review`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ remembered: remembered })
@@ -1660,7 +1693,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         try {
-            const res = await fetch(`${API_BASE}/reminders/`);
+            const res = await window.Auth.fetchAuth(`${API_BASE}/reminders/`);
             state.reminders = await res.json();
 
             if (state.reminders.length === 0) {
@@ -1714,7 +1747,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateReminderStatus = async (remId, isActive) => {
         try {
-            const res = await fetch(`${API_BASE}/reminders/${remId}`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/reminders/${remId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ is_active: isActive })
@@ -1730,7 +1763,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const deleteReminder = async (remId) => {
         try {
-            const res = await fetch(`${API_BASE}/reminders/${remId}`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/reminders/${remId}`, {
                 method: 'DELETE'
             });
             if (res.ok) {
@@ -1750,7 +1783,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isActive = document.getElementById('rem-active').value === 'true';
 
         try {
-            const res = await fetch(`${API_BASE}/reminders/`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/reminders/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1806,7 +1839,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (state.lastTriggeredTime === currentTimeStr) return;
 
             try {
-                const res = await fetch(`${API_BASE}/reminders/`);
+                const res = await window.Auth.fetchAuth(`${API_BASE}/reminders/`);
                 const activeReminders = await res.json();
                 const matched = activeReminders.find(rem => rem.is_active && rem.reminder_time === currentTimeStr);
                 
@@ -1832,7 +1865,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const checkGlobalReminderBadge = async () => {
         try {
-            const res = await fetch(`${API_BASE}/reminders/`);
+            const res = await window.Auth.fetchAuth(`${API_BASE}/reminders/`);
             const rems = await res.json();
             const activeRem = rems.some(r => r.is_active);
             const badge = document.getElementById('reminder-indicator').querySelector('.badge');
@@ -1905,7 +1938,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const newStatus = task.status === 'completed' ? 'pending' : 'completed';
         
         try {
-            const res = await fetch(`${API_BASE}/plans/tasks/${taskId}`, {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/plans/tasks/${taskId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: newStatus })
@@ -2146,7 +2179,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Run System!
+    // NOTE: initSystem() is now called by auth.js via window.__appInit
+    // only after the user has successfully logged in.
+    // Do NOT call initSystem() directly here.
     addToastStyles();
-    initSystem();
 });

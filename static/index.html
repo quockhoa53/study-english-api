@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study English - Luyện Thi & Từ Vựng Thông Minh</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <span class="logo-text">Study<span>English</span></span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Bảng điều khiển</span>
+                </a>
+                <a href="#planner" class="nav-item" data-tab="planner">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Kế hoạch học tập</span>
+                </a>
+                <a href="#vocab" class="nav-item" data-tab="vocab">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Học từ vựng</span>
+                </a>
+                <a href="#settings" class="nav-item" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Cài đặt & Nhắc nhở</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="current-user">
+                    <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                    <div class="user-info">
+                        <span class="username">Học viên</span>
+                        <span class="user-status">Đang trực tuyến</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 id="page-title">Bảng điều khiển</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="theme-toggle-btn tooltip" id="theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                        <span class="tooltiptext">Chuyển sang chế độ Sáng</span>
+                    </div>
+                    <div class="reminder-status tooltip" id="reminder-indicator">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge red"></span>
+                        <span class="tooltiptext">Thông báo học tập đang bật</span>
+                    </div>
+                    <div class="date-display" id="current-date-time">Thứ Tư, 03/06/2026</div>
+                </div>
+            </header>
+
+            <!-- Views container -->
+            <div class="view-container">
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="dashboard-view" class="view active">
+                    <div class="dashboard-grid">
+                        <!-- Left main: Overview and progress -->
+                        <div class="grid-col-8">
+                            <div class="glass-card welcome-banner">
+                                <div class="banner-content">
+                                    <h2>Chào mừng bạn trở lại học tập! <span class="wave">👋</span></h2>
+                                    <p>Hôm nay bạn có các bài học ngữ pháp nền và luyện nghe theo lộ trình TOEIC 30 ngày. Hãy cố gắng duy trì thói quen học mỗi tối nhé!</p>
+                                    <button class="btn btn-primary btn-glow" id="start-today-btn">
+                                        <i class="fa-solid fa-play"></i> Học ngay hôm nay
+                                    </button>
+                                </div>
+                                <div class="banner-ill">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                </div>
+                            </div>
+
+                            <div class="stats-row">
+                                <div class="glass-card stat-card">
+                                    <div class="stat-icon purple"><i class="fa-solid fa-circle-check"></i></div>
+                                    <div class="stat-info">
+                                        <span class="stat-label">Nhiệm vụ hoàn thành</span>
+                                        <span class="stat-value" id="stat-tasks-completed">0/30</span>
+                                    </div>
+                                    <div class="stat-progress">
+                                        <div class="progress-bar purple" style="width: 0%" id="stat-tasks-progress"></div>
+                                    </div>
+                                </div>
+                                <div class="glass-card stat-card">
+                                    <div class="stat-icon blue"><i class="fa-solid fa-book"></i></div>
+                                    <div class="stat-info">
+                                        <span class="stat-label">Từ vựng đang học</span>
+                                        <span class="stat-value" id="stat-vocab-learning">0</span>
+                                    </div>
+                                </div>
+                                <div class="glass-card stat-card">
+                                    <div class="stat-icon green"><i class="fa-solid fa-award"></i></div>
+                                    <div class="stat-info">
+                                        <span class="stat-label">Từ vựng đã thuộc (SRS Level 5)</span>
+                                        <span class="stat-value" id="stat-vocab-mastered">0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card mt-4">
+                                <div class="card-header">
+                                    <h3><i class="fa-solid fa-list-check"></i> Tác vụ hôm nay</h3>
+                                    <span class="badge blue" id="today-tasks-count">0 tác vụ</span>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="task-todo-list" id="today-tasks-list">
+                                        <li class="loading-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải danh sách tác vụ...</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right sidebar: Schedule and SRS status -->
+                        <div class="grid-col-4">
+                            <div class="glass-card fixed-schedule-card">
+                                <div class="card-header">
+                                    <h3><i class="fa-regular fa-clock"></i> Lịch học tối cố định</h3>
+                                </div>
+                                <div class="card-body">
+                                    <p class="schedule-subtitle">Tối nay (21:00 - 24:00)</p>
+                                    <div class="schedule-timeline">
+                                        <div class="timeline-item" id="schedule-p5">
+                                            <div class="time-tag">21:00 - 22:00</div>
+                                            <div class="timeline-content">
+                                                <h4>Part 5 (Trọng tâm)</h4>
+                                                <p>Làm 30 câu, chữa bài, ghi từ mới & word family vào sổ tay.</p>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item" id="schedule-reading">
+                                            <div class="time-tag">22:00 - 22:45</div>
+                                            <div class="timeline-content">
+                                                <h4>Luyện Reading</h4>
+                                                <p>Part 6 hoặc Part 7 luân phiên tùy ngày.</p>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item break" id="schedule-break">
+                                            <div class="time-tag">22:45 - 23:00</div>
+                                            <div class="timeline-content">
+                                                <h4>Nghỉ ngơi</h4>
+                                                <p>Giải lao 15 phút, vươn vai thư giãn.</p>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item" id="schedule-listening">
+                                            <div class="time-tag">23:00 - 24:00</div>
+                                            <div class="timeline-content">
+                                                <h4>Luyện Listening</h4>
+                                                <p>Nghe Part 2 hoặc Part 3, 4. Chữa chi tiết transcript.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card mt-4 vocab-quick-card">
+                                <div class="card-header">
+                                    <h3><i class="fa-solid fa-rotate"></i> Lặp lại ngắt quãng (SRS)</h3>
+                                </div>
+                                <div class="card-body text-center">
+                                    <div class="srs-circular-badge">
+                                        <span class="srs-count" id="due-vocab-count">0</span>
+                                        <span class="srs-label">từ đến hạn ôn</span>
+                                    </div>
+                                    <p class="srs-desc">Hệ thống nhắc nhở ôn tập thông minh dựa trên độ nhớ từ của bạn.</p>
+                                    <button class="btn btn-secondary btn-glow w-100" id="start-srs-quick-btn">
+                                        <i class="fa-solid fa-graduation-cap"></i> Ôn tập ngay
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: STUDY PLANNER -->
+                <section id="planner-view" class="view">
+                    <div class="glass-card mb-4 planner-header-card">
+                        <div class="planner-header-content">
+                            <div class="plan-details">
+                                <h2 id="plan-title" class="hidden"></h2>
+                                <div class="plan-header-top-row">
+                                    <div class="plan-select-wrapper">
+                                        <i class="fa-solid fa-list-check"></i>
+                                        <select id="plan-selector" class="form-select plan-select-dropdown">
+                                            <!-- Populate dynamically -->
+                                        </select>
+                                    </div>
+                                    <div class="plan-action-buttons">
+                                        <button class="btn btn-secondary btn-sm" id="btn-create-plan" title="Tạo kế hoạch mới"><i class="fa-solid fa-plus"></i> Thêm lộ trình</button>
+                                        <button class="btn btn-secondary btn-sm" id="btn-edit-plan" title="Chỉnh sửa lộ trình hiện tại"><i class="fa-solid fa-pen"></i> Sửa lộ trình</button>
+                                    </div>
+                                </div>
+                                <p id="plan-description">Kế hoạch chi tiết tự học TOEIC. Bấm chọn từng ngày để cập nhật trạng thái.</p>
+                                <div class="plan-meta-pills">
+                                    <span class="meta-pill"><i class="fa-solid fa-bullseye"></i> Mục tiêu: <strong id="plan-target">Listening 245+, Reading 205+</strong></span>
+                                    <span class="meta-pill"><i class="fa-regular fa-calendar"></i> Bắt đầu: <strong id="plan-start-date">03/06/2026</strong></span>
+                                </div>
+                            </div>
+                            <div class="planner-overall-progress">
+                                <div class="progress-ring-container">
+                                    <svg class="progress-ring" width="100" height="100">
+                                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="42" cx="50" cy="50"/>
+                                        <circle class="progress-ring__circle" id="overall-progress-ring" stroke="var(--accent-cyan)" stroke-width="8" stroke-dasharray="263.89" stroke-dashoffset="263.89" fill="transparent" r="42" cx="50" cy="50"/>
+                                    </svg>
+                                    <div class="progress-ring-text" id="overall-progress-text">0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weeks Navigation/Accordion -->
+                    <div class="planner-weeks-container" id="weeks-accordion">
+                        <!-- Loading State -->
+                        <div class="loading-state text-center py-5">
+                            <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+                            <p class="mt-2">Đang tải lộ trình học tập...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: VOCABULARY SMART LEARNING -->
+                <section id="vocab-view" class="view">
+                    <div class="vocab-tab-header">
+                        <button class="vocab-tab-btn active" data-subtab="vocab-deck"><i class="fa-solid fa-images"></i> Tất cả từ vựng</button>
+                        <button class="vocab-tab-btn" data-subtab="vocab-quiz" id="vocab-quiz-tab-trigger"><i class="fa-solid fa-gamepad"></i> Học & Ôn tập</button>
+                        <button class="vocab-tab-btn" data-subtab="vocab-add"><i class="fa-solid fa-plus"></i> Thêm từ mới</button>
+                    </div>
+
+                    <!-- Subtab 1: Vocab Deck -->
+                    <div id="vocab-deck-subview" class="subview active">
+                        <div class="vocab-search-bar mb-4">
+                            <div class="search-input-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="vocab-search-input" placeholder="Tìm kiếm từ vựng (ví dụ: apply, shipment)...">
+                            </div>
+                            <select id="vocab-filter-status" class="form-select">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="learning">Đang học</option>
+                                <option value="mastered">Đã thuộc</option>
+                            </select>
+                            <div class="date-filter-wrapper">
+                                <i class="fa-regular fa-calendar"></i>
+                                <input type="date" id="vocab-filter-date" class="form-control" title="Lọc theo ngày lưu">
+                            </div>
+                            <button class="btn btn-secondary btn-glow" id="btn-toggle-select-mode" style="padding: 12px 20px; font-weight: 600; white-space: nowrap;">
+                                <i class="fa-solid fa-graduation-cap"></i> Học từ mới
+                            </button>
+                        </div>
+
+                        <!-- Bulk Actions Bar -->
+                        <div class="vocab-bulk-actions mb-4 hidden" id="vocab-bulk-bar">
+                            <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <input type="checkbox" id="vocab-select-all" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <label for="vocab-select-all" class="m-0 text-secondary" style="font-weight: 500; cursor: pointer; font-size: 14px;">Chọn tất cả</label>
+                                    <span class="badge blue" id="vocab-selected-count" style="font-size: 12px; padding: 4px 8px;">Đã chọn 0 từ</span>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-primary btn-sm btn-glow" id="btn-learn-selected"><i class="fa-solid fa-graduation-cap"></i> Học từ đã chọn</button>
+                                    <button class="btn btn-success btn-sm" id="btn-mark-selected-mastered"><i class="fa-solid fa-circle-check"></i> Đã thuộc</button>
+                                    <button class="btn btn-warning btn-sm text-dark" id="btn-mark-selected-learning"><i class="fa-solid fa-rotate-left"></i> Học lại</button>
+                                    <button class="btn btn-secondary btn-sm" id="btn-cancel-select"><i class="fa-solid fa-xmark"></i> Hủy</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vocab-grid" id="vocab-cards-grid">
+                            <!-- Cards will be populated here -->
+                            <div class="loading-state py-5 text-center w-100">
+                                <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+                                <p class="mt-2">Đang tải thẻ từ vựng...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subtab 2: Vocab Quiz (SRS Test) -->
+                    <div id="vocab-quiz-subview" class="subview">
+                        <div class="glass-card quiz-setup-card text-center" id="quiz-start-screen">
+                            <div class="quiz-ill"><i class="fa-solid fa-bolt-lightning"></i></div>
+                            <h2>Học Từ Mới & Ôn Tập</h2>
+                            <p class="max-w-600 mx-auto">
+                                Chế độ kiểm tra thông minh sẽ giúp bạn học tập và ghi nhớ từ vựng hiệu quả hơn.
+                                Hệ thống sẽ ưu tiên các từ bạn chưa thuộc để ôn luyện trước.
+                            </p>
+                            <div class="quiz-info-pills">
+                                <span class="info-pill"><i class="fa-solid fa-circle-question"></i> Chưa thuộc: <strong id="quiz-due-count">0 từ</strong></span>
+                                <span class="info-pill"><i class="fa-solid fa-circle-check"></i> Đã thuộc: <strong id="quiz-learning-count">0 từ</strong></span>
+                            </div>
+                            <button class="btn btn-primary btn-glow btn-lg mt-4" id="start-quiz-btn">
+                                Bắt đầu học ngay
+                            </button>
+                        </div>
+
+                        <!-- Interactive Quiz Card -->
+                        <div class="quiz-container hidden" id="quiz-game-screen">
+                            <div class="quiz-header">
+                                <div class="quiz-progress-text">Thẻ từ: <span id="quiz-current-index">1</span>/<span id="quiz-total-count">10</span></div>
+                                <div class="quiz-progress-bar">
+                                    <div class="quiz-progress-fill" id="quiz-progress-bar-fill" style="width: 10%"></div>
+                                </div>
+                                <button class="btn-close-quiz" id="exit-quiz-btn"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+
+                            <div class="glass-card quiz-card">
+                                <div class="quiz-card-content">
+                                    <div class="vocab-meta-top">
+                                        <span class="badge purple" id="quiz-pos">v</span>
+                                        <span class="srs-badge" id="quiz-srs-level">Đang học</span>
+                                    </div>
+                                    
+                                    <div class="quiz-question-area">
+                                        <h1 class="quiz-word" id="quiz-word">apply</h1>
+                                        <button class="btn-voice" id="quiz-voice-btn" title="Phát âm"><i class="fa-solid fa-volume-high"></i></button>
+                                    </div>
+
+                                    <!-- Context & Illustration -->
+                                    <div class="quiz-clues">
+                                        <div class="clue-image-container" id="quiz-image-container">
+                                            <!-- Dynamically populated or search placeholder -->
+                                            <div class="image-overlay"><i class="fa-regular fa-image"></i> Hình ảnh gợi ý</div>
+                                            <img src="" alt="Gợi ý" id="quiz-image">
+                                        </div>
+                                        <div class="clue-text-container">
+                                            <h4><i class="fa-regular fa-lightbulb"></i> Câu ngữ cảnh:</h4>
+                                            <p class="context-sentence" id="quiz-context-sentence">You should <span class="word-blank">_______</span> for the job today.</p>
+                                            <p class="context-meaning hidden" id="quiz-context-meaning">Bạn nên nộp đơn xin việc hôm nay.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Answer Input Section -->
+                                    <div class="quiz-answer-section" id="quiz-input-area">
+                                        <input type="text" id="quiz-meaning-input" placeholder="Ghi nghĩa tiếng Việt của từ này..." autocomplete="off">
+                                        <button class="btn btn-primary btn-glow" id="quiz-submit-answer-btn">Kiểm tra</button>
+                                    </div>
+
+                                    <!-- Answer Result Section (Hidden initially) -->
+                                    <div class="quiz-result-section hidden" id="quiz-result-area">
+                                        <div class="result-message" id="quiz-result-message">Chính xác!</div>
+                                        
+                                        <div class="answer-reveal">
+                                            <div class="reveal-box">
+                                                <h5>Nghĩa chính xác:</h5>
+                                                <p class="correct-meaning" id="quiz-correct-meaning">nộp đơn, áp dụng</p>
+                                            </div>
+                                            <div class="reveal-box" id="quiz-word-family-reveal">
+                                                <h5>Word Family:</h5>
+                                                <ul class="word-family-list" id="quiz-word-family-list">
+                                                    <!-- Filled dynamically -->
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="notes-reveal" id="quiz-notes-reveal">
+                                            <h5>Ghi chú học tập:</h5>
+                                            <p id="quiz-notes"></p>
+                                        </div>
+
+                                        <p class="srs-question mt-4">Kết quả học tập: Bạn có nhớ chính xác từ này không?</p>
+                                        <div class="srs-action-buttons">
+                                            <button class="btn btn-danger" id="srs-forgot-btn">
+                                                <i class="fa-solid fa-xmark"></i> Chưa thuộc (Học lại)
+                                            </button>
+                                            <button class="btn btn-success btn-glow" id="srs-remembered-btn">
+                                                <i class="fa-solid fa-check"></i> Đã thuộc (Đánh dấu đã học)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Completion Screen -->
+                        <div class="glass-card quiz-setup-card text-center hidden" id="quiz-end-screen">
+                            <div class="quiz-ill success"><i class="fa-solid fa-trophy"></i></div>
+                            <h2>Chúc mừng! Bạn đã hoàn thành buổi học</h2>
+                            <p class="max-w-600 mx-auto" id="quiz-completion-message">
+                                Bạn đã hoàn thành học tập xuất sắc!
+                            </p>
+                            <button class="btn btn-primary btn-glow mt-4" id="quiz-restart-btn">
+                                Học tiếp lượt mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Subtab 3: Add Vocab -->
+                    <div id="vocab-add-subview" class="subview">
+                        <div class="glass-card max-w-700 mx-auto">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-plus"></i> Thêm từ vựng vào sổ tay học tập</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="add-vocab-form">
+                                    <div class="form-row">
+                                        <div class="form-group col-8">
+                                            <label for="vocab-word">Từ tiếng Anh <span class="required">*</span></label>
+                                            <div class="input-with-action">
+                                                <input type="text" id="vocab-word" required placeholder="Ví dụ: signature" class="form-control">
+                                                <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch-unsplash" title="Lấy hình minh họa ngẫu nhiên"><i class="fa-solid fa-image"></i> Tìm ảnh</button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-4">
+                                            <label for="vocab-pos">Loại từ</label>
+                                            <select id="vocab-pos" class="form-control">
+                                                <option value="n">Danh từ (n)</option>
+                                                <option value="v">Động từ (v)</option>
+                                                <option value="adj">Tính từ (adj)</option>
+                                                <option value="adv">Trạng từ (adv)</option>
+                                                <option value="phr">Cụm từ (phr)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab-meaning">Nghĩa tiếng Việt <span class="required">*</span></label>
+                                        <input type="text" id="vocab-meaning" required placeholder="Ví dụ: chữ ký" class="form-control">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab-context">Câu ngữ cảnh tiếng Anh</label>
+                                        <textarea id="vocab-context" rows="2" placeholder="Ví dụ: Please put your signature on the dotted line." class="form-control"></textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab-context-meaning">Nghĩa câu ngữ cảnh</label>
+                                        <input type="text" id="vocab-context-meaning" placeholder="Ví dụ: Vui lòng ký tên của bạn lên dòng kẻ chấm." class="form-control">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab-illustration">Đường dẫn hình ảnh minh họa (URL)</label>
+                                        <input type="url" id="vocab-illustration" placeholder="Ví dụ: https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=500" class="form-control">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Word Family (Từ liên quan)</label>
+                                        <div id="word-family-items">
+                                            <div class="word-family-row">
+                                                <input type="text" placeholder="Từ" class="form-control wf-word">
+                                                <select class="form-control wf-pos">
+                                                    <option value="n">n</option>
+                                                    <option value="v">v</option>
+                                                    <option value="adj">adj</option>
+                                                    <option value="adv">adv</option>
+                                                </select>
+                                                <input type="text" placeholder="Nghĩa" class="form-control wf-meaning">
+                                                <button type="button" class="btn-remove-wf" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-secondary btn-sm mt-2" id="btn-add-wf-row">
+                                            <i class="fa-solid fa-plus"></i> Thêm từ liên quan
+                                        </button>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab-notes">Ghi chú học tập (Ví dụ: ngữ pháp, lỗi hay sai)</label>
+                                        <textarea id="vocab-notes" rows="2" placeholder="Ví dụ: Rất dễ nhầm với sign (v/n). Signature là danh từ chính thức." class="form-control"></textarea>
+                                    </div>
+
+                                    <div class="form-actions mt-4">
+                                        <button type="reset" class="btn btn-secondary">Nhập lại</button>
+                                        <button type="submit" class="btn btn-primary btn-glow"><i class="fa-solid fa-floppy-disk"></i> Lưu từ vựng</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: SETTINGS & REMINDERS -->
+                <section id="settings-view" class="view">
+                    <div class="glass-card mb-4">
+                        <div class="card-header">
+                            <h3><i class="fa-regular fa-bell"></i> Cấu hình nhắc nhở học tập hàng ngày</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-4">Hệ thống sử dụng **Browser Notifications API** để gửi nhắc nhở học tập trực tiếp lên màn hình máy tính của bạn khi đến giờ cấu hình, kèm theo âm thanh thông báo.</p>
+                            
+                            <div class="reminders-list" id="reminders-list-container">
+                                <!-- Loading State -->
+                                <div class="loading-state text-center py-3">
+                                    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải cấu hình nhắc nhở...
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h4><i class="fa-solid fa-plus"></i> Tạo nhắc nhở mới</h4>
+                            <form id="add-reminder-form" class="mt-3">
+                                <div class="form-row">
+                                    <div class="form-group col-6">
+                                        <label for="rem-title">Tiêu đề nhắc nhở <span class="required">*</span></label>
+                                        <input type="text" id="rem-title" required placeholder="Ví dụ: Giờ ôn thi tiếng Anh tối" class="form-control">
+                                    </div>
+                                    <div class="form-group col-3">
+                                        <label for="rem-time">Giờ nhắc (HH:MM) <span class="required">*</span></label>
+                                        <input type="time" id="rem-time" required class="form-control">
+                                    </div>
+                                    <div class="form-group col-3">
+                                        <label for="rem-active">Trạng thái</label>
+                                        <select id="rem-active" class="form-control">
+                                            <option value="true">Kích hoạt</option>
+                                            <option value="false">Tắt</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-glow mt-3"><i class="fa-solid fa-plus"></i> Thêm nhắc nhở</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-circle-question"></i> Kiểm tra & Cấp quyền Trình duyệt</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3">Nếu bạn không nhận được nhắc nhở, hãy bấm vào nút kiểm tra bên dưới để kích hoạt quyền thông báo và kiểm tra âm thanh.</p>
+                            <div class="d-flex gap-3">
+                                <button class="btn btn-secondary btn-glow" id="btn-request-notification">
+                                    <i class="fa-solid fa-key"></i> Cho phép thông báo trình duyệt
+                                </button>
+                                <button class="btn btn-secondary" id="btn-trigger-test-notif">
+                                    <i class="fa-solid fa-paper-plane"></i> Gửi thông báo thử nghiệm (1 giây)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Details Modal for Study Day -->
+    <div class="modal-backdrop" id="task-details-modal">
+        <div class="glass-card modal-card">
+            <div class="modal-header">
+                <h3 id="modal-task-title">Ngày 1 - Ngữ pháp nền</h3>
+                <button class="btn-close-modal" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- View Mode -->
+                <div id="modal-task-view-mode">
+                    <div class="modal-status-section mb-3">
+                        <span>Trạng thái: </span>
+                        <span class="badge" id="modal-task-status-badge">Chưa hoàn thành</span>
+                    </div>
+                    <div class="modal-content-area markdown-body" id="modal-task-description">
+                        <!-- Dynamic Description -->
+                    </div>
+                    <div id="modal-task-subtasks-view" class="subtask-view-list hidden">
+                        <!-- Dynamic Subtasks Timeline -->
+                    </div>
+                </div>
+                <!-- Edit Mode -->
+                <div id="modal-task-edit-mode" class="hidden">
+                    <div class="form-group">
+                        <label for="edit-task-title">Tiêu đề ngày học</label>
+                        <input type="text" id="edit-task-title" class="form-control">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="edit-task-time">Khung giờ (Time Slot)</label>
+                            <input type="text" id="edit-task-time" class="form-control" placeholder="Ví dụ: 21:00 - 24:00">
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="edit-task-day-num">Ngày thứ mấy (Day Number)</label>
+                            <input type="number" id="edit-task-day-num" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-row mt-2 mb-3" id="edit-task-is-additional-container">
+                        <div class="form-group col-12 d-flex align-items-center gap-2">
+                            <input type="checkbox" id="edit-task-is-additional" style="width: 18px; height: 18px; cursor: pointer;">
+                            <label for="edit-task-is-additional" class="m-0 text-secondary" style="font-size: 14px; cursor: pointer; font-weight: 500;">
+                                Học bổ sung (Màu nền khác để phân biệt, hiển thị riêng biệt)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group hidden" id="edit-task-desc-container">
+                        <label for="edit-task-desc">Nội dung chi tiết (Markdown)</label>
+                        <textarea id="edit-task-desc" rows="10" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group" id="edit-task-subtasks-container">
+                        <label>Nhiệm vụ học tập nhỏ & Thời lượng (phút)</label>
+                        <div id="edit-task-subtasks-list">
+                            <!-- Danh sách nhiệm vụ nhỏ dạng dòng nhập liệu -->
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm mt-2" id="btn-modal-add-subtask">
+                            <i class="fa-solid fa-plus"></i> Thêm nhiệm vụ học nhỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    <button class="btn btn-danger btn-sm hidden" id="btn-modal-delete-task"><i class="fa-regular fa-trash-can"></i> Xóa ngày học</button>
+                </div>
+                <div class="d-flex gap-3">
+                    <button class="btn btn-secondary" id="btn-modal-close">Đóng</button>
+                    <button class="btn btn-secondary" id="btn-modal-edit-task"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+                    <button class="btn btn-secondary hidden" id="btn-modal-edit-cancel">Hủy</button>
+                    <button class="btn btn-success btn-glow" id="btn-modal-complete-task">
+                        <i class="fa-solid fa-check"></i> Đánh dấu hoàn thành
+                    </button>
+                    <button class="btn btn-primary btn-glow hidden" id="btn-modal-save-task">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden audio element for reminders -->
+    <audio id="reminder-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-500.wav" preload="auto"></audio>
+
+    <!-- Modal to Add/Edit Plan -->
+    <div class="modal-backdrop" id="plan-details-modal">
+        <div class="glass-card modal-card">
+            <div class="modal-header">
+                <h3 id="modal-plan-header-title">Tạo lộ trình học tập mới</h3>
+                <button class="btn-close-modal" id="btn-close-plan-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="plan-edit-form">
+                    <div class="form-group">
+                        <label for="plan-form-title">Tên lộ trình <span class="required">*</span></label>
+                        <input type="text" id="plan-form-title" required placeholder="Ví dụ: Luyện nói tiếng Anh giao tiếp" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="plan-form-target">Mục tiêu</label>
+                        <input type="text" id="plan-form-target" placeholder="Ví dụ: Đạt IELTS Speaking 7.0 hoặc phản xạ trôi chảy" class="form-control">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="plan-form-start-date">Ngày bắt đầu</label>
+                            <input type="date" id="plan-form-start-date" class="form-control">
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="plan-form-status">Trạng thái</label>
+                            <select id="plan-form-status" class="form-control">
+                                <option value="active">Đang kích hoạt</option>
+                                <option value="pending">Chờ học</option>
+                                <option value="completed">Đã hoàn thành</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="plan-form-desc">Mô tả chi tiết</label>
+                        <textarea id="plan-form-desc" rows="3" placeholder="Mô tả lộ trình học tập, tài liệu học..." class="form-control"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    <button class="btn btn-danger" id="btn-delete-plan-action"><i class="fa-regular fa-trash-can"></i> Xóa lộ trình</button>
+                </div>
+                <div class="d-flex gap-3">
+                    <button class="btn btn-secondary" id="btn-close-plan-modal-close">Hủy</button>
+                    <button class="btn btn-primary btn-glow" id="btn-save-plan-action"><i class="fa-solid fa-floppy-disk"></i> Lưu lộ trình</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom App Logic JS -->
+    <script src="js/app.js"></script>
+</body>
+</html>

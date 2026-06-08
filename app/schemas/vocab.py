@@ -15,6 +15,8 @@ class VocabularyBase(BaseModel):
     srs_level: Optional[int] = 1
     next_review_at: Optional[datetime] = None
     status: Optional[str] = "learning"
+    topic: Optional[str] = None
+
 
 class VocabularyCreate(VocabularyBase):
     pass
@@ -31,6 +33,8 @@ class VocabularyUpdate(BaseModel):
     srs_level: Optional[int] = None
     next_review_at: Optional[datetime] = None
     status: Optional[str] = None
+    topic: Optional[str] = None
+
 
 class VocabularyResponse(VocabularyBase):
     id: UUID

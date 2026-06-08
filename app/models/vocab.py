@@ -10,7 +10,7 @@ class Vocabulary(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     word = Column(String(100), nullable=False)
-    part_of_speech = Column(String(50), nullable=True)
+    part_of_speech = Column(String(255), nullable=True)
     meaning = Column(String(255), nullable=False)
     context_sentence = Column(Text, nullable=True)
     context_meaning = Column(Text, nullable=True)
@@ -20,4 +20,6 @@ class Vocabulary(Base):
     srs_level = Column(Integer, default=1)  # Level 1 to 5
     next_review_at = Column(DateTime, default=datetime.utcnow)
     status = Column(String(50), default="learning")  # learning, mastered
+    topic = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+

@@ -206,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tabName === 'planner') {
             loadPlannerData();
         } else if (tabName === 'vocab') {
+            loadVocabTopics();
             loadVocabData();
         } else if (tabName === 'settings') {
             loadReminderSettings();
@@ -236,6 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (subtabName === 'vocab-deck') {
+            loadVocabTopics();
             loadVocabData();
         } else if (subtabName === 'vocab-quiz') {
             setupQuizScreen();
@@ -424,7 +426,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
-    };
+    }
+
+    // 8. UPLOAD VOCAB LOGIC
+    const uploadVocabForm = document.getElementById('upload-vocab-form');
+    if (uploadVocabForm) {
+        uploadVocabForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('vocab-file-upload');
+            if (!fileInput.files.length) return;
+            
+            const file = fileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const uploadBtn = document.getElementById('btn-upload-vocab');
+            const originalText = uploadBtn.innerHTML;
+            uploadBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
+            uploadBtn.disabled = true;
+            
+            try {
+                const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    showCustomToast(`Đã thêm thành công ${data.added_count} từ vựng! 🎉`);
+                    uploadVocabForm.reset();
+                    loadVocabData();
+                    switchSubtab('vocab-deck');
+                } else {
+                    const error = await res.json();
+                    showCustomToast(`Lỗi: ${error.detail || 'Không thể tải lên file'}`, 'error');
+                }
+            } catch (err) {
+                console.error('Error uploading file:', err);
+                showCustomToast('Đã có lỗi xảy ra khi tải file. Vui lòng thử lại sau.', 'error');
+            } finally {
+                uploadBtn.innerHTML = originalText;
+                uploadBtn.disabled = false;
+            }
+        });
+    }
 
     // ==========================================
     // 3. DASHBOARD LOGIC
@@ -1043,6 +1088,46 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 6. VOCABULARY SMART NOTEBOOK LOGIC
     // ==========================================
+    const escapeHTML = (str) => {
+        if (!str) return '';
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    };
+
+    const loadVocabTopics = async () => {
+        try {
+            const res = await window.Auth.fetchAuth(`${API_BASE}/vocab/topics`);
+            if (res.ok) {
+                const topics = await res.json();
+                
+                // 1. Populate the filter dropdown
+                const filterSelect = document.getElementById('vocab-filter-topic');
+                if (filterSelect) {
+                    const currentFilterValue = filterSelect.value;
+                    filterSelect.innerHTML = `<option value="">Tất cả chủ đề</option>` + 
+                        topics.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+                    filterSelect.value = currentFilterValue;
+                }
+
+                // 2. Populate the add-vocab form dropdown
+                const formSelect = document.getElementById('vocab-topic');
+                if (formSelect) {
+                    const currentFormValue = formSelect.value;
+                    formSelect.innerHTML = `<option value="">Chọn chủ đề</option>` +
+                        topics.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('') +
+                        `<option value="__new__">+ Thêm chủ đề mới...</option>`;
+                    
+                    if (topics.includes(currentFormValue) || currentFormValue === '__new__') {
+                        formSelect.value = currentFormValue;
+                    } else {
+                        formSelect.value = '';
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('Error loading topics:', err);
+        }
+    };
+
     const loadVocabData = async () => {
         const grid = document.getElementById('vocab-cards-grid');
         grid.innerHTML = `
@@ -1056,12 +1141,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const search = document.getElementById('vocab-search-input').value;
             const status = document.getElementById('vocab-filter-status').value;
             const dateVal = document.getElementById('vocab-filter-date').value;
+            const topic = document.getElementById('vocab-filter-topic').value;
             
             let url = `${API_BASE}/vocab/`;
             const params = [];
             if (search) params.push(`search=${encodeURIComponent(search)}`);
             if (status) params.push(`status=${encodeURIComponent(status)}`);
             if (dateVal) params.push(`created_date=${encodeURIComponent(dateVal)}`);
+            if (topic) params.push(`topic=${encodeURIComponent(topic)}`);
             if (params.length > 0) url += `?${params.join('&')}`;
 
             const res = await window.Auth.fetchAuth(url);
@@ -1104,6 +1191,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <div class="d-flex align-items-center gap-2">
                                         <input type="checkbox" class="vocab-select-checkbox" data-id="${vocab.id}" ${isChecked ? 'checked' : ''} style="width: 16px; height: 16px; cursor: pointer;">
                                         <span class="badge purple">${vocab.part_of_speech || 'n'}</span>
+                                        ${vocab.topic ? `<span class="badge cyan-badge" title="Chủ đề: ${escapeHTML(vocab.topic)}">${escapeHTML(vocab.topic)}</span>` : ''}
                                     </div>
                                     <span class="badge ${vocab.status === 'mastered' ? 'green' : 'orange'}">${statusText}</span>
                                 </div>
@@ -1248,6 +1336,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('vocab-search-input').addEventListener('input', debounce(loadVocabData, 400));
     document.getElementById('vocab-filter-status').addEventListener('change', loadVocabData);
     document.getElementById('vocab-filter-date').addEventListener('change', loadVocabData);
+    document.getElementById('vocab-filter-topic').addEventListener('change', loadVocabData);
 
     const updateBulkActionsBar = () => {
         const bulkBar = document.getElementById('vocab-bulk-bar');
@@ -1421,6 +1510,25 @@ document.addEventListener('DOMContentLoaded', () => {
         showCustomToast(`Đã tự động tạo hình ảnh gợi ý cho từ "${wordInput}"`);
     });
 
+    // Toggle new topic input in add-vocab form
+    const vocabTopicSelect = document.getElementById('vocab-topic');
+    if (vocabTopicSelect) {
+        vocabTopicSelect.addEventListener('change', function() {
+            const newTopicInput = document.getElementById('vocab-new-topic');
+            if (newTopicInput) {
+                if (this.value === '__new__') {
+                    newTopicInput.classList.remove('hidden');
+                    newTopicInput.setAttribute('required', 'true');
+                    newTopicInput.focus();
+                } else {
+                    newTopicInput.classList.add('hidden');
+                    newTopicInput.removeAttribute('required');
+                    newTopicInput.value = '';
+                }
+            }
+        });
+    }
+
     document.getElementById('add-vocab-form').addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -1431,6 +1539,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const contextMeaning = document.getElementById('vocab-context-meaning').value.trim();
         const illustration = document.getElementById('vocab-illustration').value.trim();
         const notes = document.getElementById('vocab-notes').value.trim();
+
+        const topicSelect = document.getElementById('vocab-topic');
+        let topic = null;
+        if (topicSelect) {
+            if (topicSelect.value === '__new__') {
+                topic = document.getElementById('vocab-new-topic').value.trim() || null;
+            } else {
+                topic = topicSelect.value || null;
+            }
+        }
 
         const wordFamily = [];
         document.querySelectorAll('.word-family-row').forEach(row => {
@@ -1450,7 +1568,8 @@ document.addEventListener('DOMContentLoaded', () => {
             context_meaning: contextMeaning || null,
             illustration_url: illustration || null,
             word_family: wordFamily.length > 0 ? wordFamily : null,
-            notes: notes || null
+            notes: notes || null,
+            topic: topic
         };
 
         try {
@@ -1465,6 +1584,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('add-vocab-form').reset();
                 document.getElementById('word-family-items').innerHTML = ''; // Clear rows
                 
+                const newTopicInput = document.getElementById('vocab-new-topic');
+                if (newTopicInput) {
+                    newTopicInput.classList.add('hidden');
+                    newTopicInput.removeAttribute('required');
+                    newTopicInput.value = '';
+                }
+
+                loadVocabTopics();
                 switchSubtab('vocab-deck');
             } else {
                 const data = await res.json();

@@ -4,7 +4,7 @@ from app.schemas.vocab import VocabularyCreate, VocabularyUpdate
 from uuid import UUID
 from datetime import datetime, date
 
-def get_vocabularies(db: Session, user_id: UUID, status: str = None, search: str = None, created_date: date = None, skip: int = 0, limit: int = 100):
+def get_vocabularies(db: Session, user_id: UUID, status: str = None, search: str = None, created_date: date = None, topic: str = None, skip: int = 0, limit: int = 100):
     query = db.query(Vocabulary).filter(Vocabulary.user_id == user_id)
     if status:
         query = query.filter(Vocabulary.status == status)
@@ -15,6 +15,8 @@ def get_vocabularies(db: Session, user_id: UUID, status: str = None, search: str
         start_dt = datetime.combine(created_date, time.min)
         end_dt   = datetime.combine(created_date, time.max)
         query = query.filter(Vocabulary.created_at >= start_dt, Vocabulary.created_at <= end_dt)
+    if topic:
+        query = query.filter(Vocabulary.topic == topic)
     return query.order_by(Vocabulary.word).offset(skip).limit(limit).all()
 
 def get_due_vocabularies(db: Session, user_id: UUID, limit: int = 100):
@@ -31,6 +33,9 @@ def get_vocabulary(db: Session, vocab_id: UUID, user_id: UUID):
 
 def get_vocabulary_by_word(db: Session, word: str, user_id: UUID):
     return db.query(Vocabulary).filter(Vocabulary.word == word, Vocabulary.user_id == user_id).first()
+
+def get_vocabulary_by_word_and_pos(db: Session, word: str, pos: str, user_id: UUID):
+    return db.query(Vocabulary).filter(Vocabulary.word == word, Vocabulary.part_of_speech == pos, Vocabulary.user_id == user_id).first()
 
 def create_vocabulary(db: Session, vocab: VocabularyCreate, user_id: UUID):
     db_vocab = Vocabulary(**vocab.model_dump(), user_id=user_id)
@@ -75,3 +80,12 @@ def delete_vocabulary(db: Session, vocab_id: UUID, user_id: UUID):
     db.delete(db_vocab)
     db.commit()
     return db_vocab
+
+def get_vocab_topics(db: Session, user_id: UUID):
+    results = db.query(Vocabulary.topic).filter(
+        Vocabulary.user_id == user_id,
+        Vocabulary.topic != None,
+        Vocabulary.topic != ""
+    ).distinct().order_by(Vocabulary.topic).all()
+    return [r[0] for r in results]
+

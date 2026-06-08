@@ -27,6 +27,7 @@ def on_startup():
         Base.metadata.create_all(bind=engine)
         with engine.connect() as conn:
             conn.execute(text("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS is_additional BOOLEAN DEFAULT FALSE;"))
+            conn.execute(text("ALTER TABLE vocabularies ADD COLUMN IF NOT EXISTS topic VARCHAR(255);"))
             conn.commit()
         print("Database tables created/updated successfully.")
     except Exception as e:

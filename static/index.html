@@ -551,6 +551,9 @@
                                 <option value="learning">Đang học</option>
                                 <option value="mastered">Đã thuộc</option>
                             </select>
+                            <select id="vocab-filter-topic" class="form-select">
+                                <option value="">Tất cả chủ đề</option>
+                            </select>
                             <div class="date-filter-wrapper">
                                 <i class="fa-regular fa-calendar"></i>
                                 <input type="date" id="vocab-filter-date" class="form-control"
@@ -719,9 +722,29 @@
 
                     <!-- Subtab 3: Add Vocab -->
                     <div id="vocab-add-subview" class="subview">
+                        <div class="glass-card max-w-700 mx-auto mb-4">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-file-arrow-up"></i> Upload nhanh từ file mẫu (.txt)</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="upload-vocab-form">
+                                    <div class="form-group">
+                                        <label for="vocab-file-upload">Chọn file (.txt)</label>
+                                        <input type="file" id="vocab-file-upload" accept=".txt" class="form-control" required>
+                                        <small class="text-secondary mt-1 d-block">Định dạng mẫu: số thứ tự. từ vựng, rồi các dòng Từ loại, Ý nghĩa, Câu mẫu, Nghĩa câu mẫu</small>
+                                    </div>
+                                    <div class="form-actions mt-3">
+                                        <button type="submit" class="btn btn-primary btn-glow" id="btn-upload-vocab">
+                                            <i class="fa-solid fa-upload"></i> Tải lên hàng loạt
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
                         <div class="glass-card max-w-700 mx-auto">
                             <div class="card-header">
-                                <h3><i class="fa-solid fa-plus"></i> Thêm từ vựng vào sổ tay học tập</h3>
+                                <h3><i class="fa-solid fa-plus"></i> Thêm từ vựng thủ công vào sổ tay học tập</h3>
                             </div>
                             <div class="card-body">
                                 <form id="add-vocab-form">
@@ -753,6 +776,17 @@
                                                 class="required">*</span></label>
                                         <input type="text" id="vocab-meaning" required placeholder="Ví dụ: chữ ký"
                                             class="form-control">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab-topic">Chủ đề</label>
+                                        <div class="topic-input-container" style="display: flex; gap: 10px;">
+                                            <select id="vocab-topic" class="form-control" style="flex: 1;">
+                                                <option value="">Chọn chủ đề</option>
+                                                <option value="__new__">+ Thêm chủ đề mới...</option>
+                                            </select>
+                                            <input type="text" id="vocab-new-topic" class="form-control hidden" placeholder="Nhập tên chủ đề mới..." style="flex: 1;">
+                                        </div>
                                     </div>
 
                                     <div class="form-group">
